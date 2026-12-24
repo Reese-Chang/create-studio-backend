@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "create-studio-backend-dev",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-05",
+  "compatibility_flags": ["nodejs_compat"],
+  "rules": [{ "type": "Text", "globs": ["**/*.yaml"], "fallthrough": true }],
+  "observability": { "enabled": true },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "IMAGE_STORAGE": "r2",
+    "R2_BUCKET_NAME": "create-studio"
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "create-studio-backend-dev",
+    "database_id": "e3d181dc-8b61-4186-96bc-280668b95639",
+    "migrations_dir": "migrations"
+  }],
+  "triggers": { "crons": ["*/5 * * * *"] }
+}

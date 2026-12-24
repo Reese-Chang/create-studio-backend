@@ -1,0 +1,2510 @@
+openapi: 3.0.3
+info:
+  title: Create Studio Backend API
+  version: 1.0.0
+  description: OpenAPI specification for Create Studio Backend and Admin BFF
+paths:
+  /api/admin/about:
+    get:
+      operationId: api_admin_about_list
+      description: CRUD ViewSet for Admin About Items (/api/admin/about).
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminAboutItem'
+          description: ''
+    post:
+      operationId: api_admin_about_create
+      description: CRUD ViewSet for Admin About Items (/api/admin/about).
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminAboutItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminAboutItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminAboutItemRequest'
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAboutItem'
+          description: ''
+  /api/admin/about/{id}:
+    get:
+      operationId: api_admin_about_retrieve
+      description: CRUD ViewSet for Admin About Items (/api/admin/about).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 關於我們項目.
+        required: true
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAboutItem'
+          description: ''
+    patch:
+      operationId: api_admin_about_partial_update
+      description: CRUD ViewSet for Admin About Items (/api/admin/about).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 關於我們項目.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminAboutItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminAboutItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminAboutItemRequest'
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAboutItem'
+          description: ''
+    delete:
+      operationId: api_admin_about_destroy
+      description: CRUD ViewSet for Admin About Items (/api/admin/about).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 關於我們項目.
+        required: true
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/admin/about/reorder:
+    post:
+      operationId: api_admin_about_reorder_create
+      description: CRUD ViewSet for Admin About Items (/api/admin/about).
+      summary: Reorder About Items
+      tags:
+      - Admin About
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderAboutItemsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReorderAboutItemsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReorderAboutItemsRequest'
+        required: true
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminAboutItem'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/admin/auth/login:
+    post:
+      operationId: api_admin_auth_login_create
+      description: |-
+        POST /api/admin/auth/login
+        Authenticates the admin and returns an opaque session token.
+        Protected against brute-force (throttled) and username enumeration (constant-time check).
+      summary: Admin Login
+      tags:
+      - Admin Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequestRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/admin/auth/logout:
+    post:
+      operationId: api_admin_auth_logout_create
+      description: |-
+        POST /api/admin/auth/logout
+        Revokes the current AdminSession.
+      summary: Admin Logout
+      tags:
+      - Admin Auth
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/admin/auth/me:
+    get:
+      operationId: api_admin_auth_me_retrieve
+      description: |-
+        GET /api/admin/auth/me
+        Retrieves the currently authenticated admin user details.
+      summary: Get Current Admin User
+      tags:
+      - Admin Auth
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/admin/banner-slides:
+    get:
+      operationId: api_admin_banner_slides_list
+      description: CRUD ViewSet for Admin Banner Slides (/api/admin/banner-slides).
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminBannerSlide'
+          description: ''
+    post:
+      operationId: api_admin_banner_slides_create
+      description: CRUD ViewSet for Admin Banner Slides (/api/admin/banner-slides).
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminBannerSlideRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminBannerSlideRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminBannerSlideRequest'
+        required: true
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBannerSlide'
+          description: ''
+  /api/admin/banner-slides/{id}:
+    get:
+      operationId: api_admin_banner_slides_retrieve
+      description: CRUD ViewSet for Admin Banner Slides (/api/admin/banner-slides).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 首頁輪播圖.
+        required: true
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBannerSlide'
+          description: ''
+    patch:
+      operationId: api_admin_banner_slides_partial_update
+      description: CRUD ViewSet for Admin Banner Slides (/api/admin/banner-slides).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 首頁輪播圖.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminBannerSlideRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminBannerSlideRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminBannerSlideRequest'
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBannerSlide'
+          description: ''
+    delete:
+      operationId: api_admin_banner_slides_destroy
+      description: CRUD ViewSet for Admin Banner Slides (/api/admin/banner-slides).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 首頁輪播圖.
+        required: true
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/admin/banner-slides/reorder:
+    post:
+      operationId: api_admin_banner_slides_reorder_create
+      description: CRUD ViewSet for Admin Banner Slides (/api/admin/banner-slides).
+      summary: Reorder Banner Slides
+      tags:
+      - Admin Banner Slides
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderBannerSlidesRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReorderBannerSlidesRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReorderBannerSlidesRequest'
+        required: true
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminBannerSlide'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/admin/faq:
+    get:
+      operationId: api_admin_faq_list
+      description: CRUD ViewSet for Admin Faq Items (/api/admin/faq).
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminFaqItem'
+          description: ''
+    post:
+      operationId: api_admin_faq_create
+      description: CRUD ViewSet for Admin Faq Items (/api/admin/faq).
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminFaqItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminFaqItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminFaqItemRequest'
+        required: true
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminFaqItem'
+          description: ''
+  /api/admin/faq/{id}:
+    get:
+      operationId: api_admin_faq_retrieve
+      description: CRUD ViewSet for Admin Faq Items (/api/admin/faq).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 常見問題項目.
+        required: true
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminFaqItem'
+          description: ''
+    patch:
+      operationId: api_admin_faq_partial_update
+      description: CRUD ViewSet for Admin Faq Items (/api/admin/faq).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 常見問題項目.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminFaqItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminFaqItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminFaqItemRequest'
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminFaqItem'
+          description: ''
+    delete:
+      operationId: api_admin_faq_destroy
+      description: CRUD ViewSet for Admin Faq Items (/api/admin/faq).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 常見問題項目.
+        required: true
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/admin/faq/reorder:
+    post:
+      operationId: api_admin_faq_reorder_create
+      description: CRUD ViewSet for Admin Faq Items (/api/admin/faq).
+      summary: Reorder Faq Items
+      tags:
+      - Admin FAQ
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderFaqItemsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReorderFaqItemsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReorderFaqItemsRequest'
+        required: true
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminFaqItem'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/admin/hero-settings:
+    get:
+      operationId: api_admin_hero_settings_retrieve
+      description: |-
+        GET /api/admin/hero-settings
+        PATCH /api/admin/hero-settings
+        Get and update homepage hero copy (brand name & subtitle).
+      summary: Get homepage hero copy settings
+      tags:
+      - Admin Banner Slides
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeroSettings'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    patch:
+      operationId: api_admin_hero_settings_partial_update
+      description: |-
+        GET /api/admin/hero-settings
+        PATCH /api/admin/hero-settings
+        Get and update homepage hero copy (brand name & subtitle).
+      summary: Update homepage hero copy settings
+      tags:
+      - Admin Banner Slides
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedHeroSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedHeroSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedHeroSettingsRequest'
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeroSettings'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/admin/images/upload-url:
+    post:
+      operationId: api_admin_images_upload_url_create
+      description: |-
+        POST /api/admin/images/upload-url
+        Generates a one-time Direct Creator Upload URL for Cloudflare R2 or Images.
+      summary: Get Cloudflare Direct Upload URL
+      tags:
+      - Admin Images
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageUploadUrlRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ImageUploadUrlRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImageUploadUrlRequestRequest'
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageUploadUrlResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/admin/reviews:
+    get:
+      operationId: api_admin_reviews_list
+      description: CRUD ViewSet for Admin Review Items (/api/admin/reviews).
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminReviewItem'
+          description: ''
+    post:
+      operationId: api_admin_reviews_create
+      description: CRUD ViewSet for Admin Review Items (/api/admin/reviews).
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminReviewItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminReviewItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminReviewItemRequest'
+        required: true
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminReviewItem'
+          description: ''
+  /api/admin/reviews/{id}:
+    get:
+      operationId: api_admin_reviews_retrieve
+      description: CRUD ViewSet for Admin Review Items (/api/admin/reviews).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 評價項目.
+        required: true
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminReviewItem'
+          description: ''
+    patch:
+      operationId: api_admin_reviews_partial_update
+      description: CRUD ViewSet for Admin Review Items (/api/admin/reviews).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 評價項目.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminReviewItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminReviewItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminReviewItemRequest'
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminReviewItem'
+          description: ''
+    delete:
+      operationId: api_admin_reviews_destroy
+      description: CRUD ViewSet for Admin Review Items (/api/admin/reviews).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 評價項目.
+        required: true
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/admin/reviews/reorder:
+    post:
+      operationId: api_admin_reviews_reorder_create
+      description: CRUD ViewSet for Admin Review Items (/api/admin/reviews).
+      summary: Reorder Review Items
+      tags:
+      - Admin Reviews
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderReviewItemsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReorderReviewItemsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReorderReviewItemsRequest'
+        required: true
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminReviewItem'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/admin/services:
+    get:
+      operationId: api_admin_services_list
+      description: CRUD ViewSet for Admin Service Items (/api/admin/services).
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminServiceItem'
+          description: ''
+    post:
+      operationId: api_admin_services_create
+      description: CRUD ViewSet for Admin Service Items (/api/admin/services).
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminServiceItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminServiceItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminServiceItemRequest'
+        required: true
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminServiceItem'
+          description: ''
+  /api/admin/services/{id}:
+    get:
+      operationId: api_admin_services_retrieve
+      description: CRUD ViewSet for Admin Service Items (/api/admin/services).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 服務介紹項目.
+        required: true
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminServiceItem'
+          description: ''
+    patch:
+      operationId: api_admin_services_partial_update
+      description: CRUD ViewSet for Admin Service Items (/api/admin/services).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 服務介紹項目.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminServiceItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminServiceItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminServiceItemRequest'
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminServiceItem'
+          description: ''
+    delete:
+      operationId: api_admin_services_destroy
+      description: CRUD ViewSet for Admin Service Items (/api/admin/services).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 服務介紹項目.
+        required: true
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/admin/services/reorder:
+    post:
+      operationId: api_admin_services_reorder_create
+      description: CRUD ViewSet for Admin Service Items (/api/admin/services).
+      summary: Reorder Service Items
+      tags:
+      - Admin Services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderServiceItemsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReorderServiceItemsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReorderServiceItemsRequest'
+        required: true
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminServiceItem'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/admin/works:
+    get:
+      operationId: api_admin_works_list
+      description: CRUD ViewSet for Admin Work Items (/api/admin/works).
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminWorkItem'
+          description: ''
+    post:
+      operationId: api_admin_works_create
+      description: CRUD ViewSet for Admin Work Items (/api/admin/works).
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminWorkItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminWorkItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminWorkItemRequest'
+        required: true
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminWorkItem'
+          description: ''
+  /api/admin/works/{id}:
+    get:
+      operationId: api_admin_works_retrieve
+      description: CRUD ViewSet for Admin Work Items (/api/admin/works).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 作品集項目.
+        required: true
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminWorkItem'
+          description: ''
+    patch:
+      operationId: api_admin_works_partial_update
+      description: CRUD ViewSet for Admin Work Items (/api/admin/works).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 作品集項目.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminWorkItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminWorkItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminWorkItemRequest'
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminWorkItem'
+          description: ''
+    delete:
+      operationId: api_admin_works_destroy
+      description: CRUD ViewSet for Admin Work Items (/api/admin/works).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this 作品集項目.
+        required: true
+      tags:
+      - api
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/admin/works/reorder:
+    post:
+      operationId: api_admin_works_reorder_create
+      description: CRUD ViewSet for Admin Work Items (/api/admin/works).
+      summary: Reorder Work Items
+      tags:
+      - Admin Works
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderWorkItemsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReorderWorkItemsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReorderWorkItemsRequest'
+        required: true
+      security:
+      - AdminSessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminWorkItem'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/public/about:
+    get:
+      operationId: api_public_about_list
+      description: |-
+        Public API for active about items (/api/public/about).
+        Called Server-to-Server from Next.js with X-Internal-Token.
+      summary: List active about items for frontend site
+      tags:
+      - Public Content
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicAboutItem'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/public/banner-slides:
+    get:
+      operationId: api_public_banner_slides_list
+      description: |-
+        Public API for active banner slides.
+        Called Server-to-Server from Next.js with X-Internal-Token.
+      summary: List active banner slides for frontend site
+      tags:
+      - Public Content
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicBannerSlide'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/public/faq:
+    get:
+      operationId: api_public_faq_list
+      description: |-
+        Public API for active faq items (/api/public/faq).
+        Called Server-to-Server from Next.js with X-Internal-Token.
+      summary: List active faqs for frontend site
+      tags:
+      - Public Content
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicFaqItem'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/public/hero-settings:
+    get:
+      operationId: api_public_hero_settings_retrieve
+      description: |-
+        Public API for homepage hero copy settings.
+        Called Server-to-Server from Next.js with X-Internal-Token.
+      summary: Get active homepage hero copy settings for frontend site
+      tags:
+      - Public Content
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeroSettings'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/public/reviews:
+    get:
+      operationId: api_public_reviews_list
+      description: |-
+        Public API for active review items (/api/public/reviews).
+        Called Server-to-Server from Next.js with X-Internal-Token.
+      summary: List active reviews for frontend site
+      tags:
+      - Public Content
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicReviewItem'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/public/services:
+    get:
+      operationId: api_public_services_list
+      description: |-
+        Public API for active service items (/api/public/services).
+        Called Server-to-Server from Next.js with X-Internal-Token.
+      summary: List active services for frontend site
+      tags:
+      - Public Content
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicServiceItem'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/public/works:
+    get:
+      operationId: api_public_works_list
+      description: |-
+        Public API for active work items (/api/public/works).
+        Called Server-to-Server from Next.js with X-Internal-Token.
+      summary: List active works for frontend site
+      tags:
+      - Public Content
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicWorkItem'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+components:
+  schemas:
+    AdminAboutItem:
+      type: object
+      description: Serializer for Admin AboutItem CRUD.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          default: ''
+          description: 項目標題（1–100字，文字類型必填）
+          maxLength: 100
+        description:
+          type: string
+          default: ''
+          description: 詳細說明內文
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          default: text
+          description: |-
+            項目類型：text(文字) 或 image(圖片)
+
+            * `text` - 文字
+            * `image` - 圖片
+        image_id:
+          type: string
+          default: ''
+          description: Cloudflare Image ID（當 type 為 image 時必填）
+          maxLength: 128
+        image_alt:
+          type: string
+          default: ''
+          description: 圖片替代文字（無障礙說明）
+          maxLength: 100
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: true
+          description: 是否在前台顯示
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - updated_at
+    AdminAboutItemRequest:
+      type: object
+      description: Serializer for Admin AboutItem CRUD.
+      properties:
+        title:
+          type: string
+          default: ''
+          description: 項目標題（1–100字，文字類型必填）
+          maxLength: 100
+        description:
+          type: string
+          default: ''
+          description: 詳細說明內文
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          default: text
+          description: |-
+            項目類型：text(文字) 或 image(圖片)
+
+            * `text` - 文字
+            * `image` - 圖片
+        image_id:
+          type: string
+          default: ''
+          description: Cloudflare Image ID（當 type 為 image 時必填）
+          maxLength: 128
+        image_alt:
+          type: string
+          default: ''
+          description: 圖片替代文字（無障礙說明）
+          maxLength: 100
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: true
+          description: 是否在前台顯示
+    AdminBannerSlide:
+      type: object
+      description: Serializer for Admin BannerSlide CRUD.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          description: 輪播大標題（1–30字）
+          maxLength: 30
+          minLength: 1
+        caption:
+          type: string
+          default: ''
+          description: 超連結或副標說明（選填）
+        image_id:
+          type: string
+          description: Cloudflare 媒體 ID
+          maxLength: 128
+        image_alt:
+          type: string
+          default: ''
+          description: 圖片替代文字（選填）
+          maxLength: 100
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: false
+          description: 是否在前台首頁顯示
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - image_id
+      - title
+      - updated_at
+    AdminBannerSlideRequest:
+      type: object
+      description: Serializer for Admin BannerSlide CRUD.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: 輪播大標題（1–30字）
+          maxLength: 30
+        caption:
+          type: string
+          default: ''
+          description: 超連結或副標說明（選填）
+        image_id:
+          type: string
+          minLength: 1
+          description: Cloudflare 媒體 ID
+          maxLength: 128
+        image_alt:
+          type: string
+          default: ''
+          description: 圖片替代文字（選填）
+          maxLength: 100
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: false
+          description: 是否在前台首頁顯示
+      required:
+      - image_id
+      - title
+    AdminFaqItem:
+      type: object
+      description: Serializer for Admin FaqItem CRUD.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        question:
+          type: string
+          description: 常見問題題目（必填）
+          maxLength: 200
+        answer:
+          type: string
+          description: 問題詳細解答（必填）
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: true
+          description: 是否上架
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - answer
+      - created_at
+      - id
+      - question
+      - updated_at
+    AdminFaqItemRequest:
+      type: object
+      description: Serializer for Admin FaqItem CRUD.
+      properties:
+        question:
+          type: string
+          minLength: 1
+          description: 常見問題題目（必填）
+          maxLength: 200
+        answer:
+          type: string
+          minLength: 1
+          description: 問題詳細解答（必填）
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: true
+          description: 是否上架
+      required:
+      - answer
+      - question
+    AdminReviewItem:
+      type: object
+      description: Serializer for Admin ReviewItem CRUD.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          default: ''
+          description: 評價備註或標題（選填）
+          maxLength: 100
+        image_id:
+          type: string
+          description: Cloudflare Image ID（必填）
+          maxLength: 128
+        image_alt:
+          type: string
+          default: ''
+          description: 圖片無障礙說明 (alt)
+          maxLength: 100
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: true
+          description: 是否上架
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - image_id
+      - updated_at
+    AdminReviewItemRequest:
+      type: object
+      description: Serializer for Admin ReviewItem CRUD.
+      properties:
+        title:
+          type: string
+          default: ''
+          description: 評價備註或標題（選填）
+          maxLength: 100
+        image_id:
+          type: string
+          minLength: 1
+          description: Cloudflare Image ID（必填）
+          maxLength: 128
+        image_alt:
+          type: string
+          default: ''
+          description: 圖片無障礙說明 (alt)
+          maxLength: 100
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: true
+          description: 是否上架
+      required:
+      - image_id
+    AdminServiceItem:
+      type: object
+      description: Serializer for Admin ServiceItem CRUD.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          description: 服務名稱（必填）
+          maxLength: 100
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category0e3Enum'
+          default: powder-brows
+          description: |-
+            服務分類（霧眉、髮際線）
+
+            * `powder-brows` - 霧眉
+            * `hairline` - 髮際線
+        description:
+          type: string
+          default: ''
+          description: 服務詳細說明
+        price:
+          type: string
+          default: ''
+          description: 服務價格，如 5,000
+          maxLength: 50
+        url:
+          type: string
+          default: ''
+          description: 服務相關網址/預約連結
+          maxLength: 500
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceImageItem'
+          description: 圖片陣列
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: true
+          description: 是否上架
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - name
+      - updated_at
+    AdminServiceItemRequest:
+      type: object
+      description: Serializer for Admin ServiceItem CRUD.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: 服務名稱（必填）
+          maxLength: 100
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category0e3Enum'
+          default: powder-brows
+          description: |-
+            服務分類（霧眉、髮際線）
+
+            * `powder-brows` - 霧眉
+            * `hairline` - 髮際線
+        description:
+          type: string
+          default: ''
+          description: 服務詳細說明
+        price:
+          type: string
+          default: ''
+          description: 服務價格，如 5,000
+          maxLength: 50
+        url:
+          type: string
+          default: ''
+          description: 服務相關網址/預約連結
+          maxLength: 500
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceImageItemRequest'
+          description: 圖片陣列
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: true
+          description: 是否上架
+      required:
+      - name
+    AdminUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          title: 使用者名稱
+          description: 必填。長度為150個字或以下，僅限字母、數字和 @/./+/-/_。
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: 電子郵件
+        last_login:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: 上次登入
+      required:
+      - email
+      - id
+      - last_login
+      - username
+    AdminWorkItem:
+      type: object
+      description: Serializer for Admin WorkItem CRUD.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          description: 作品標題（必填）
+          maxLength: 100
+        category:
+          allOf:
+          - $ref: '#/components/schemas/AdminWorkItemCategoryEnum'
+          default: 眉部設計
+          description: |-
+            作品分類（眉部設計、眼部設計、唇部設計）
+
+            * `眉部設計` - 眉部設計
+            * `眼部設計` - 眼部設計
+            * `唇部設計` - 唇部設計
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkImageItem'
+          description: 圖片陣列
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: true
+          description: 是否上架
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - title
+      - updated_at
+    AdminWorkItemCategoryEnum:
+      enum:
+      - 眉部設計
+      - 眼部設計
+      - 唇部設計
+      type: string
+      description: |-
+        * `眉部設計` - 眉部設計
+        * `眼部設計` - 眼部設計
+        * `唇部設計` - 唇部設計
+    AdminWorkItemRequest:
+      type: object
+      description: Serializer for Admin WorkItem CRUD.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: 作品標題（必填）
+          maxLength: 100
+        category:
+          allOf:
+          - $ref: '#/components/schemas/AdminWorkItemCategoryEnum'
+          default: 眉部設計
+          description: |-
+            作品分類（眉部設計、眼部設計、唇部設計）
+
+            * `眉部設計` - 眉部設計
+            * `眼部設計` - 眼部設計
+            * `唇部設計` - 唇部設計
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkImageItemRequest'
+          description: 圖片陣列
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: true
+          description: 是否上架
+      required:
+      - title
+    Category0e3Enum:
+      enum:
+      - powder-brows
+      - hairline
+      type: string
+      description: |-
+        * `powder-brows` - 霧眉
+        * `hairline` - 髮際線
+    ErrorResponse:
+      type: object
+      properties:
+        error_code:
+          type: string
+          description: Machine-readable error enum code
+        message:
+          type: string
+          description: Human-readable error message in Traditional Chinese
+        fields:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          description: Field-level validation error messages
+      required:
+      - error_code
+      - message
+    HeroSettings:
+      type: object
+      description: Serializer for homepage hero copy (brand name & subtitle).
+      properties:
+        brand_name:
+          type: string
+          description: 品牌名稱（首頁主視覺大標題，支援換行）
+          maxLength: 200
+        subtitle:
+          type: string
+          default: ''
+          description: 附言或品牌核心理念
+          maxLength: 500
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - brand_name
+      - updated_at
+    ImageUploadUrlRequestRequest:
+      type: object
+      properties:
+        media_type:
+          allOf:
+          - $ref: '#/components/schemas/MediaTypeEnum'
+          default: image
+          description: |-
+            上傳檔案類型（image 或 video，預設 image）
+
+            * `image` - image
+            * `video` - video
+    ImageUploadUrlResponse:
+      type: object
+      properties:
+        upload_url:
+          type: string
+          description: Cloudflare Direct Creator Upload 一次性上傳 URL
+        image_id:
+          type: string
+          description: 預先產生的 Cloudflare 媒體 ID（圖片為 img_ 開頭，影片為 vid_ 開頭）
+      required:
+      - image_id
+      - upload_url
+    LoginRequestRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: 管理員帳號
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          description: 管理員密碼
+      required:
+      - password
+      - username
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          description: Opaque session token (returned only once to BFF)
+        expires_at:
+          type: string
+          format: date-time
+          description: Session absolute expiration time
+      required:
+      - expires_at
+      - token
+    MediaTypeEnum:
+      enum:
+      - image
+      - video
+      type: string
+      description: |-
+        * `image` - image
+        * `video` - video
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: 操作結果訊息
+      required:
+      - message
+    PatchedAdminAboutItemRequest:
+      type: object
+      description: Serializer for Admin AboutItem CRUD.
+      properties:
+        title:
+          type: string
+          default: ''
+          description: 項目標題（1–100字，文字類型必填）
+          maxLength: 100
+        description:
+          type: string
+          default: ''
+          description: 詳細說明內文
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          default: text
+          description: |-
+            項目類型：text(文字) 或 image(圖片)
+
+            * `text` - 文字
+            * `image` - 圖片
+        image_id:
+          type: string
+          default: ''
+          description: Cloudflare Image ID（當 type 為 image 時必填）
+          maxLength: 128
+        image_alt:
+          type: string
+          default: ''
+          description: 圖片替代文字（無障礙說明）
+          maxLength: 100
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: true
+          description: 是否在前台顯示
+    PatchedAdminBannerSlideRequest:
+      type: object
+      description: Serializer for Admin BannerSlide CRUD.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: 輪播大標題（1–30字）
+          maxLength: 30
+        caption:
+          type: string
+          default: ''
+          description: 超連結或副標說明（選填）
+        image_id:
+          type: string
+          minLength: 1
+          description: Cloudflare 媒體 ID
+          maxLength: 128
+        image_alt:
+          type: string
+          default: ''
+          description: 圖片替代文字（選填）
+          maxLength: 100
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: false
+          description: 是否在前台首頁顯示
+    PatchedAdminFaqItemRequest:
+      type: object
+      description: Serializer for Admin FaqItem CRUD.
+      properties:
+        question:
+          type: string
+          minLength: 1
+          description: 常見問題題目（必填）
+          maxLength: 200
+        answer:
+          type: string
+          minLength: 1
+          description: 問題詳細解答（必填）
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: true
+          description: 是否上架
+    PatchedAdminReviewItemRequest:
+      type: object
+      description: Serializer for Admin ReviewItem CRUD.
+      properties:
+        title:
+          type: string
+          default: ''
+          description: 評價備註或標題（選填）
+          maxLength: 100
+        image_id:
+          type: string
+          minLength: 1
+          description: Cloudflare Image ID（必填）
+          maxLength: 128
+        image_alt:
+          type: string
+          default: ''
+          description: 圖片無障礙說明 (alt)
+          maxLength: 100
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: true
+          description: 是否上架
+    PatchedAdminServiceItemRequest:
+      type: object
+      description: Serializer for Admin ServiceItem CRUD.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: 服務名稱（必填）
+          maxLength: 100
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category0e3Enum'
+          default: powder-brows
+          description: |-
+            服務分類（霧眉、髮際線）
+
+            * `powder-brows` - 霧眉
+            * `hairline` - 髮際線
+        description:
+          type: string
+          default: ''
+          description: 服務詳細說明
+        price:
+          type: string
+          default: ''
+          description: 服務價格，如 5,000
+          maxLength: 50
+        url:
+          type: string
+          default: ''
+          description: 服務相關網址/預約連結
+          maxLength: 500
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceImageItemRequest'
+          description: 圖片陣列
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: true
+          description: 是否上架
+    PatchedAdminWorkItemRequest:
+      type: object
+      description: Serializer for Admin WorkItem CRUD.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: 作品標題（必填）
+          maxLength: 100
+        category:
+          allOf:
+          - $ref: '#/components/schemas/AdminWorkItemCategoryEnum'
+          default: 眉部設計
+          description: |-
+            作品分類（眉部設計、眼部設計、唇部設計）
+
+            * `眉部設計` - 眉部設計
+            * `眼部設計` - 眼部設計
+            * `唇部設計` - 唇部設計
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkImageItemRequest'
+          description: 圖片陣列
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序（數字愈小愈前）
+        is_active:
+          type: boolean
+          default: true
+          description: 是否上架
+    PatchedHeroSettingsRequest:
+      type: object
+      description: Serializer for homepage hero copy (brand name & subtitle).
+      properties:
+        brand_name:
+          type: string
+          minLength: 1
+          description: 品牌名稱（首頁主視覺大標題，支援換行）
+          maxLength: 200
+        subtitle:
+          type: string
+          default: ''
+          description: 附言或品牌核心理念
+          maxLength: 500
+    PublicAboutItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: 項目 UUID
+        title:
+          type: string
+          default: ''
+          description: 項目標題
+          maxLength: 100
+        description:
+          type: string
+          default: ''
+          description: 詳細說明內文
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          description: |-
+            項目類型：text 或 image
+
+            * `text` - 文字
+            * `image` - 圖片
+        image_id:
+          type: string
+          default: ''
+          description: Cloudflare Image ID
+        image_alt:
+          type: string
+          default: ''
+          description: 圖片無障礙說明
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序
+      required:
+      - id
+      - type
+    PublicBannerSlide:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Banner slide UUID
+        title:
+          type: string
+          description: Slide main title
+          maxLength: 30
+        caption:
+          type: string
+          default: ''
+          description: Slide subtitle / caption
+          maxLength: 60
+        image_id:
+          type: string
+          description: Cloudflare image ID
+        image_alt:
+          type: string
+          description: Image accessible alt text
+          maxLength: 100
+        sort_order:
+          type: integer
+          default: 0
+          description: Sort order index
+      required:
+      - id
+      - image_alt
+      - image_id
+      - title
+    PublicFaqItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: 常見問題項目 UUID
+        question:
+          type: string
+          description: 常見問題題目
+          maxLength: 200
+        answer:
+          type: string
+          description: 問題詳細解答
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序
+      required:
+      - answer
+      - id
+      - question
+    PublicReviewItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: 評價項目 UUID
+        title:
+          type: string
+          default: ''
+          description: 評價備註或標題
+          maxLength: 100
+        image_id:
+          type: string
+          description: Cloudflare Image ID
+          maxLength: 128
+        image_alt:
+          type: string
+          default: ''
+          description: 圖片無障礙說明
+          maxLength: 100
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序
+      required:
+      - id
+      - image_id
+    PublicServiceItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: 服務項目 UUID
+        name:
+          type: string
+          description: 服務名稱
+          maxLength: 100
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category0e3Enum'
+          description: |-
+            服務分類代碼：powder-brows（霧眉）或 hairline（髮際線）
+
+            * `powder-brows` - 霧眉
+            * `hairline` - 髮際線
+        description:
+          type: string
+          default: ''
+          description: 服務詳細說明
+        price:
+          type: string
+          default: ''
+          description: 服務價格
+          maxLength: 50
+        url:
+          type: string
+          default: ''
+          description: 服務相關網址/預約連結
+          maxLength: 500
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceImageItem'
+          description: 圖片陣列
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序
+      required:
+      - category
+      - id
+      - images
+      - name
+    PublicWorkItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: 作品項目 UUID
+        title:
+          type: string
+          description: 作品標題
+          maxLength: 100
+        category:
+          type: string
+          description: 作品分類
+          maxLength: 50
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkImageItem'
+          description: 圖片陣列
+        sort_order:
+          type: integer
+          default: 0
+          description: 排序次序
+      required:
+      - category
+      - id
+      - images
+      - title
+    ReorderAboutItemsRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: 按期望順序排列之關於我們項目 UUID 清單
+      required:
+      - ids
+    ReorderBannerSlidesRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: 按期望順序排列之輪播圖 UUID 清單
+      required:
+      - ids
+    ReorderFaqItemsRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: 按期望順序排列之常見問題項目 UUID 清單
+      required:
+      - ids
+    ReorderReviewItemsRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: 按期望順序排列之評價項目 UUID 清單
+      required:
+      - ids
+    ReorderServiceItemsRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: 按期望順序排列之服務介紹項目 UUID 清單
+      required:
+      - ids
+    ReorderWorkItemsRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: 按期望順序排列之作品集項目 UUID 清單
+      required:
+      - ids
+    ServiceImageItem:
+      type: object
+      properties:
+        image_id:
+          type: string
+          description: Cloudflare Image ID
+          maxLength: 128
+        image_alt:
+          type: string
+          default: ''
+          description: 圖片說明
+          maxLength: 100
+        title:
+          type: string
+          default: ''
+          description: 圖片標題
+          maxLength: 100
+        description:
+          type: string
+          default: ''
+          description: 圖片描述
+      required:
+      - image_id
+    ServiceImageItemRequest:
+      type: object
+      properties:
+        image_id:
+          type: string
+          minLength: 1
+          description: Cloudflare Image ID
+          maxLength: 128
+        image_alt:
+          type: string
+          default: ''
+          description: 圖片說明
+          maxLength: 100
+        title:
+          type: string
+          default: ''
+          description: 圖片標題
+          maxLength: 100
+        description:
+          type: string
+          default: ''
+          description: 圖片描述
+      required:
+      - image_id
+    TypeEnum:
+      enum:
+      - text
+      - image
+      type: string
+      description: |-
+        * `text` - 文字
+        * `image` - 圖片
+    WorkImageItem:
+      type: object
+      properties:
+        image_id:
+          type: string
+          description: Cloudflare Image ID
+          maxLength: 128
+        image_alt:
+          type: string
+          default: ''
+          description: 圖片說明
+          maxLength: 100
+      required:
+      - image_id
+    WorkImageItemRequest:
+      type: object
+      properties:
+        image_id:
+          type: string
+          minLength: 1
+          description: Cloudflare Image ID
+          maxLength: 128
+        image_alt:
+          type: string
+          default: ''
+          description: 圖片說明
+          maxLength: 100
+      required:
+      - image_id
+  securitySchemes:
+    AdminSessionAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: OpaqueToken
+      description: Admin Session Token obtained from /api/admin/auth/login

@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: createstudio
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d createstudio"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: .
+    restart: unless-stopped
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/createstudio
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DJANGO_SECRET_KEY: dev-insecure-docker-compose-secret-key
+      ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      INTERNAL_API_TOKENS: dev-internal-token-1,dev-internal-token-2
+      NEXT_REVALIDATE_URL: http://host.docker.internal:3000/api/revalidate
+      REVALIDATE_SECRET: dev-revalidate-secret
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

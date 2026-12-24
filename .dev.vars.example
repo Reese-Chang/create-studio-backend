@@ -1,0 +1,15 @@
+# 複製為 .dev.vars，僅供本機。正式環境用 wrangler secret put。
+ENVIRONMENT=development
+INTERNAL_API_TOKENS=local-internal-token-change-me
+# 本機測試才可使用 mock；正式環境會拒絕 mock。
+IMAGE_STORAGE=mock
+NEXT_REVALIDATE_URL=http://localhost:3000/api/revalidate
+REVALIDATE_SECRET=replace-with-same-secret-as-nextjs
+# R2 使用既有 S3 API 上傳方式；仍需設定 bucket CORS。
+R2_ACCOUNT_ID=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
+R2_BUCKET_NAME=create-studio
+# 若選用 Images，IMAGE_STORAGE=images 並設定以下兩項。
+CLOUDFLARE_ACCOUNT_ID=
+CLOUDFLARE_IMAGES_API_TOKEN=
