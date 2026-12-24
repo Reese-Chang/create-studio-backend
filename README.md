@@ -35,8 +35,8 @@ npm run build
 
 ## 部署狀態
 
-wrangler.jsonc 已填入測試站 D1 的實際 ID，雲端已套用兩份 migration 並匯入既有 SQLite 內容與帳號。雲端金鑰使用 wrangler secret put 設定；.dev.vars 僅供本機。Worker 尚未發布。
+`wrangler.jsonc` 已填入測試站 D1 的實際 ID，雲端已套用全部 3 份 migration（含 `0003_service_category.sql`）並匯入既有 SQLite 內容與帳號。雲端金鑰使用 `wrangler secret put` 設定（`INTERNAL_API_TOKENS`、`NEXT_REVALIDATE_URL`、`REVALIDATE_SECRET`、`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`）；`.dev.vars` 僅供本機。
 
-目前預設目標為測試站，Worker 與 D1 名稱皆為 `create-studio-backend-dev`。
+測試站 Worker 已發布至 `https://create-studio-backend-dev.create-studio.workers.dev`（每 5 分鐘執行排程維護），Worker 與 D1 名稱皆為 `create-studio-backend-dev`。正式站上線時將另行建立獨立 Worker、D1 與 Secrets。
 
 舊 apps/、config/、Python 測試、Docker 檔案及 SQLite 保留供搬移與比對；新服務從 src/index.ts 啟動，不依賴 Python 或 PostgreSQL。
